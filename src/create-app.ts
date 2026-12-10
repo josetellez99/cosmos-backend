@@ -1,4 +1,4 @@
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import { secureHeaders } from 'hono/secure-headers'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
@@ -19,6 +19,9 @@ export type AppDeps = {
 }
 
 const BEARER = /^Bearer\s+(\S+)$/i
+
+/** Unknown routes answer the same JSON contract as every other error. Exported so the entrypoint's root app can reuse it. */
+export const notFound = (c: Context) => c.json({ error: 'No encontrado.' }, 404)
 
 /**
  *   GET  /health, /api/health        public: is the server configured?
@@ -45,7 +48,7 @@ export const createApp = ({ runtime, missing }: AppDeps): Hono<AppEnv> => {
     console.error('api.error', error instanceof Error ? error.message : error)
     return c.json({ error: 'Error interno del servidor.' }, 500)
   })
-  app.notFound((c) => c.json({ error: 'No encontrado.' }, 404))
+  app.notFound(notFound)
 
   const api = new Hono<AppEnv>()
   api.use('*', async (c, next) => {
