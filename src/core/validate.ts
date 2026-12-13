@@ -44,6 +44,10 @@ const LABELS: Record<string, string> = {
   parent_id: 'elemento padre',
   content: 'contenido',
   links: 'enlaces',
+  section: 'sección',
+  area_id: 'área',
+  location: 'ubicación',
+  position: 'posición',
 }
 
 const describe = (issue: z.core.$ZodIssue): string => {

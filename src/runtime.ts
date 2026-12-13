@@ -1,5 +1,6 @@
 import { createDbFactory } from './core/db.js'
 import { missingKeys, parseEnv } from './core/env.js'
+import { createStorageFactory } from './core/storage.js'
 import type { AppDeps } from './create-app.js'
 
 /** Builds the app's dependencies from the environment. */
@@ -12,7 +13,11 @@ export const depsFromEnv = (source: NodeJS.ProcessEnv): AppDeps => {
     return { runtime: null, missing }
   }
   return {
-    runtime: { db: createDbFactory({ supabaseUrl: SUPABASE_URL, publishableKey: SUPABASE_PUBLISHABLE_KEY }), timeZone: env.COSMOS_TIMEZONE },
+    runtime: {
+      db: createDbFactory({ supabaseUrl: SUPABASE_URL, publishableKey: SUPABASE_PUBLISHABLE_KEY }),
+      storage: createStorageFactory({ supabaseUrl: SUPABASE_URL, publishableKey: SUPABASE_PUBLISHABLE_KEY }),
+      timeZone: env.COSMOS_TIMEZONE,
+    },
     missing: [],
   }
 }

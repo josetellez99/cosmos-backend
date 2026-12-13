@@ -1,20 +1,23 @@
 import { Hono, type Context } from 'hono'
+import { cors } from 'hono/cors'
 import { secureHeaders } from 'hono/secure-headers'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
 import type { AppEnv } from './core/context.js'
 import type { DbFactory } from './core/db.js'
 import { ApiError } from './core/errors.js'
+import type { StorageFactory } from './core/storage.js'
 import { goalRoutes } from './routes/goals.js'
 import { habitRoutes } from './routes/habits.js'
 import { noteRoutes } from './routes/notes.js'
+import { personalRoutes } from './routes/personal.js'
 import { projectRoutes } from './routes/projects.js'
 import { stateRoutes } from './routes/state.js'
 import { systemRoutes } from './routes/systems.js'
 
 export type AppDeps = {
   /** `null` while the configuration is incomplete: /api answers 503 and /health lists what is missing. */
-  runtime: { db: DbFactory; timeZone: string; now?: () => Date } | null
+  runtime: { db: DbFactory; storage: StorageFactory; timeZone: string; now?: () => Date } | null
   missing: string[]
 }
 
@@ -33,6 +36,8 @@ export const notFound = (c: Context) => c.json({ error: 'No encontrado.' }, 404)
 export const createApp = ({ runtime, missing }: AppDeps): Hono<AppEnv> => {
   const app = new Hono<AppEnv>()
 
+  // The web app lives on another origin. Nothing rides on cookies: every call carries its own bearer token.
+  app.use('*', cors({ origin: '*', allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowHeaders: ['Authorization', 'Content-Type'], maxAge: 86400 }))
   app.use('*', secureHeaders({ contentSecurityPolicy: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } }))
   app.use('*', async (c, next) => {
     await next()
@@ -56,6 +61,8 @@ export const createApp = ({ runtime, missing }: AppDeps): Hono<AppEnv> => {
     const token = c.req.header('Authorization')?.match(BEARER)?.[1]
     if (!token) throw new ApiError(401, 'Falta la sesión. Vuelve a iniciar sesión.')
     c.set('db', runtime.db(token))
+    c.set('storage', runtime.storage(token))
+    c.set('token', token)
     c.set('now', runtime.now ?? (() => new Date()))
     c.set('timeZone', runtime.timeZone)
     await next()
@@ -66,6 +73,7 @@ export const createApp = ({ runtime, missing }: AppDeps): Hono<AppEnv> => {
   systemRoutes(api)
   projectRoutes(api)
   noteRoutes(api)
+  personalRoutes(api)
 
   app.route('/api', api)
   return app

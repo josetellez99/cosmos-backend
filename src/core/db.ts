@@ -18,6 +18,8 @@ export type Table =
   | 'project_items'
   | 'notes'
   | 'note_links'
+  | 'personal_areas'
+  | 'personal_items'
 
 export type DbRequest = {
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE'

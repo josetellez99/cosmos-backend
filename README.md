@@ -10,6 +10,8 @@ del proyecto (esquema `cosmos`). Es el backend que usa la app de Android (`cosmo
 - La API **no guarda secretos ni verifica el token por su cuenta**: lo reenvía a PostgREST junto con la clave pública
   (publishable). Es Supabase quien decide qué ve y cambia el usuario (RLS `user_id = auth.uid()`, restricciones y triggers).
   Un token caducado o falso vuelve como `401` y la app lo renueva.
+- Las fotos van al bucket privado `cosmos-personal` de Supabase Storage, en `<uid>/…`, también con el token del usuario.
+- CORS abierto (`*`): la web de escritorio vive en otro dominio y nada depende de cookies.
 - Los errores salen como `{ "error": "<mensaje en español>" }` con un código no 2xx.
 
 ## Endpoints (`/api`)
@@ -26,6 +28,10 @@ del proyecto (esquema `cosmos`). Es el backend que usa la app de Android (`cosmo
 | `PATCH /items/:id` `{ status }` | `{ ok }` |
 | `POST /notes` · `PUT /notes/:id` · `DELETE /notes/:id` | igual |
 | `POST /notes/:id/links` `{ links }` · `DELETE /note-links/:id` | `{ ok }` |
+| `GET /personal` | `{ areas, items }` de Personales (libros, lugares, películas/series); cada elemento con `image_url` firmada (7 días) |
+| `POST /personal/areas` `{ section, name }` · `PUT /personal/areas/:id` `{ name }` · `DELETE …` | `{ id }` · `{ id }` · `{ ok }` (borrar un área deja sus elementos sin área) |
+| `POST /personal/items` `{ section, area_id, name, description, location, done }` · `PUT …/:id` (parcial) · `DELETE …/:id` | igual; `section` = `books\|places\|watch` |
+| `PUT /personal/items/:id/image` (cuerpo = la foto, `Content-Type: image/jpeg\|png\|webp`, ≤ 4 MB) · `DELETE …/image` | `{ id, image_path, image_url }` · `{ ok }` |
 | `GET /health` (también `/api/health`) | público; dice si falta configuración |
 
 PostgREST no tiene transacciones entre tablas: al crear una meta, sistema, proyecto o nota con hijos, si los hijos

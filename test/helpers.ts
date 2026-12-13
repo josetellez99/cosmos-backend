@@ -1,4 +1,5 @@
 import type { DbFactory, DbRequest, DbResult } from '../src/core/db.js'
+import type { Storage } from '../src/core/storage.js'
 import { createApp } from '../src/create-app.js'
 
 export type Call = DbRequest & { token: string }
@@ -16,14 +17,20 @@ export const harness = (responder: (call: Call) => DbResult | undefined = () => 
     calls.push(call)
     return responder(call) ?? (request.method === 'GET' ? ok([]) : ok(null))
   }
-  const app = createApp({ runtime: { db, timeZone: 'Europe/Madrid', now: () => new Date(NOW) }, missing: [] })
+  const files = { uploaded: [] as { path: string; size: number; contentType: string }[], removed: [] as string[] }
+  const storage = (): Storage => ({
+    upload: async (path, bytes, contentType) => void files.uploaded.push({ path, size: bytes.byteLength, contentType }),
+    remove: async (paths) => void files.removed.push(...paths),
+    sign: async (paths) => Object.fromEntries(paths.map((path) => [path, `https://files.test/${path}?token=t`])),
+  })
+  const app = createApp({ runtime: { db, storage, timeZone: 'Europe/Madrid', now: () => new Date(NOW) }, missing: [] })
   const send = (method: string, path: string, body?: unknown, token: string | null = 'token-1') =>
     app.request(path, {
       method,
       headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     })
-  return { app, calls, send }
+  return { app, calls, send, files }
 }
 
 export const query = (call: Call): Record<string, string> => Object.fromEntries(call.params ?? [])
