@@ -63,3 +63,6 @@ export const failure = ({ status, error }: DbFailure): ApiError => {
       return new ApiError(status === 404 ? 404 : 400, friendly ?? (error.code === 'P0001' && error.message ? error.message : 'No se pudo completar la operación.'))
   }
 }
+
+/** A completion for a day that can no longer be marked (only today, or yesterday until 06:00). */
+export const LATE_MARK = 'El día anterior solo se puede marcar hasta las 6:00.'

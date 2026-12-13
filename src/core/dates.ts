@@ -51,3 +51,23 @@ export const todayIn = (timeZone: string, now = new Date()): string =>
 
 /** YYYY-MM-DD, in a time zone, of a timestamp. */
 export const dateInZone = (timestamp: string, timeZone: string): string => todayIn(timeZone, new Date(timestamp))
+
+/** Hours after midnight during which the previous day can still be marked. */
+export const GRACE_HOURS = 6
+
+/** Days a completion can be recorded for at `now`: today and, until 06:00, also yesterday. */
+export const markableDays = (timeZone: string, now: Date): string[] => {
+  const today = todayIn(timeZone, now)
+  const shifted = todayIn(timeZone, new Date(now.getTime() - GRACE_HOURS * 3_600_000))
+  return shifted === today ? [today] : [shifted, today]
+}
+
+/**
+ * Timestamp stored for a completion done "for" `date` (default today): `now` moved back the days between
+ * today and `date`, so it falls on that day. `null` when `date` can no longer be marked.
+ */
+export const completionStamp = (date: string | undefined, timeZone: string, now: Date): Date | null => {
+  if (date === undefined) return now
+  if (!markableDays(timeZone, now).includes(date)) return null
+  return new Date(now.getTime() - diffDays(date, todayIn(timeZone, now)) * DAY_MS)
+}

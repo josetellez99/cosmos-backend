@@ -20,12 +20,12 @@ del proyecto (esquema `cosmos`). Es el backend que usa la app de Android (`cosmo
 |---|---|
 | `GET /state?today=YYYY-MM-DD[&date=YYYY-MM-DD]` | Todo el estado calculado (ver más abajo) |
 | `POST /goals` · `PUT /goals/:id` · `DELETE /goals/:id` | `{ id }` (201 al crear) · `{ id }` · `{ ok }` |
-| `POST /goals/:id/complete` `{ completed, today }` | `{ ok }` |
+| `POST /goals/:id/complete` `{ completed, today, date? }` | `{ ok }` |
 | `POST /habits` · `PUT /habits/:id` · `DELETE /habits/:id` | igual |
 | `POST /habits/:id/log` `{ date, done }` | `{ ok }` (idempotente) |
 | `POST /systems` · `PUT /systems/:id` · `DELETE /systems/:id` | igual |
 | `POST /projects` · `PUT /projects/:id` · `DELETE /projects/:id` | igual; `items` en orden de pantalla |
-| `PATCH /items/:id` `{ status }` | `{ ok }` |
+| `PATCH /items/:id` `{ status, date? }` | `{ ok }` |
 | `POST /notes` · `PUT /notes/:id` · `DELETE /notes/:id` | igual |
 | `POST /notes/:id/links` `{ links }` · `DELETE /note-links/:id` | `{ ok }` |
 | `GET /personal` | `{ areas, items }` de Personales (libros, lugares, películas/series); cada elemento con `image_url` firmada (7 días) |
@@ -33,6 +33,8 @@ del proyecto (esquema `cosmos`). Es el backend que usa la app de Android (`cosmo
 | `POST /personal/items` `{ section, area_id, name, description, location, done }` · `PUT …/:id` (parcial) · `DELETE …/:id` | igual; `section` = `books\|places\|watch` |
 | `PUT /personal/items/:id/image` (cuerpo = la foto, `Content-Type: image/jpeg\|png\|webp`, ≤ 4 MB) · `DELETE …/image` | `{ id, image_path, image_url }` · `{ ok }` |
 | `GET /health` (también `/api/health`) | público; dice si falta configuración |
+
+`date` es el día para el que se marca: hoy o, hasta las 6:00 (zona `COSMOS_TIMEZONE`), también ayer; `completed_at` cae en ese día. Fuera de esa ventana responde 400.
 
 PostgREST no tiene transacciones entre tablas: al crear una meta, sistema, proyecto o nota con hijos, si los hijos
 fallan se borra lo recién creado; al reemplazar hijos (`PUT`) se restauran los anteriores. Los borrados dependen de

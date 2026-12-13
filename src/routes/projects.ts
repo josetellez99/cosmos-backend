@@ -2,9 +2,10 @@ import type { Hono } from 'hono'
 import { z } from 'zod'
 
 import type { AppEnv } from '../core/context.js'
+import { completionStamp } from '../core/dates.js'
 import { deleteById, patchById } from '../core/crud.js'
 import { createdId, run, selectAll, type Db, type Row } from '../core/db.js'
-import { failure } from '../core/errors.js'
+import { ApiError, failure, LATE_MARK } from '../core/errors.js'
 import { idParam, isoDate, pickColumns, readBody, uuid } from '../core/validate.js'
 
 const STATUSES = ['pending', 'in_progress', 'done'] as const
@@ -107,8 +108,10 @@ export const projectRoutes = (app: Hono<AppEnv>) => {
 
   app.patch('/items/:id', async (c) => {
     const id = idParam(c)
-    const { status } = await readBody(c, z.object({ status: z.enum(STATUSES) }))
-    await patchById(c.get('db'), 'project_items', id, { status, completed_at: status === 'done' ? c.get('now')().toISOString() : null }, 'No existe esa tarea.')
+    const { status, date } = await readBody(c, z.object({ status: z.enum(STATUSES), date: isoDate.optional() }))
+    const stamp = completionStamp(date, c.get('timeZone'), c.get('now')())
+    if (stamp === null) throw new ApiError(400, LATE_MARK)
+    await patchById(c.get('db'), 'project_items', id, { status, completed_at: status === 'done' ? stamp.toISOString() : null }, 'No existe esa tarea.')
     return c.json({ ok: true })
   })
 }

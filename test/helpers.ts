@@ -10,7 +10,7 @@ export const fail = (status: number, code: string, message: string): DbResult =>
 export const NOW = '2026-12-07T10:00:00.000Z'
 
 /** The app with a fake database: every PostgREST request is recorded and answered by `responder`. */
-export const harness = (responder: (call: Call) => DbResult | undefined = () => undefined) => {
+export const harness = (responder: (call: Call) => DbResult | undefined = () => undefined, now: string = NOW) => {
   const calls: Call[] = []
   const db: DbFactory = (token) => async (request) => {
     const call = { ...request, token }
@@ -23,7 +23,7 @@ export const harness = (responder: (call: Call) => DbResult | undefined = () => 
     remove: async (paths) => void files.removed.push(...paths),
     sign: async (paths) => Object.fromEntries(paths.map((path) => [path, `https://files.test/${path}?token=t`])),
   })
-  const app = createApp({ runtime: { db, storage, timeZone: 'Europe/Madrid', now: () => new Date(NOW) }, missing: [] })
+  const app = createApp({ runtime: { db, storage, timeZone: 'Europe/Madrid', now: () => new Date(now) }, missing: [] })
   const send = (method: string, path: string, body?: unknown, token: string | null = 'token-1') =>
     app.request(path, {
       method,
