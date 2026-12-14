@@ -55,7 +55,9 @@ export const createDbFactory =
             Authorization: `Bearer ${accessToken}`,
             Accept: 'application/json',
             'Accept-Profile': SCHEMA,
-            ...(body !== undefined ? { 'Content-Type': 'application/json', 'Content-Profile': SCHEMA } : {}),
+            // PostgREST picks the schema of every write (DELETE included, which has no body) from Content-Profile.
+            ...(method !== 'GET' ? { 'Content-Profile': SCHEMA } : {}),
+            ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
             ...(prefer?.length ? { Prefer: prefer.join(',') } : {}),
           },
           body: body !== undefined ? JSON.stringify(body) : undefined,
