@@ -21,6 +21,8 @@ del proyecto (esquema `cosmos`). Es el backend que usa la app de Android (`cosmo
 | `GET /state?today=YYYY-MM-DD[&date=YYYY-MM-DD]` | Todo el estado calculado (ver más abajo) |
 | `POST /goals` · `PUT /goals/:id` · `DELETE /goals/:id` | `{ id }` (201 al crear) · `{ id }` · `{ ok }` |
 | `POST /goals/:id/complete` `{ completed, today, date? }` | `{ ok }` |
+
+Las metas aceptan `location` (texto ≤ 500, opcional; las tareas guardan ahí un enlace de Google Maps). Un `PUT` sin `location` la conserva.
 | `POST /habits` · `PUT /habits/:id` · `DELETE /habits/:id` | igual |
 | `POST /habits/:id/log` `{ date, done }` | `{ ok }` (idempotente) |
 | `POST /systems` · `PUT /systems/:id` · `DELETE /systems/:id` | igual |

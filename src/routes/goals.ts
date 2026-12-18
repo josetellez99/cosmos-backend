@@ -20,6 +20,7 @@ const goalSchema = z.object({
   end_date: isoDate.nullish(),
   start_time: clock.nullish(),
   end_time: clock.nullish(),
+  location: z.string().trim().max(500).nullish(),
   children: z.array(z.object({ child_type: z.enum(['goal', 'habit', 'system', 'project']), child_id: uuid, weight: z.number().min(0).max(100) })).optional(),
 })
 /** `date`: the day the completion is for (today, or yesterday until 06:00). */
@@ -27,7 +28,7 @@ const completeSchema = z.object({ completed: z.boolean(), today: isoDate.optiona
 
 type GoalBody = z.infer<typeof goalSchema>
 
-const COLUMNS = ['name', 'description', 'color', 'temporality', 'start_date', 'end_date', 'start_time', 'end_time'] as const
+const COLUMNS = ['name', 'description', 'color', 'temporality', 'start_date', 'end_date', 'start_time', 'end_time', 'location'] as const
 /** `color` cannot be null: sending null keeps the default ("lavanda"). */
 const goalRow = (body: Partial<GoalBody>): Row => pickColumns(body, COLUMNS, ['color'])
 

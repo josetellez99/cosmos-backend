@@ -171,6 +171,7 @@ export const buildState = (rows: Rows, ref: string, timeZone: string) => {
     end_date: goal.end_date,
     start_time: goal.start_time,
     end_time: goal.end_time,
+    location: goal.location,
     completed_at: goal.completed_at,
     archived: goal.archived,
     created_at: goal.created_at,

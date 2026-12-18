@@ -61,7 +61,7 @@ describe('GET /api/state', () => {
     goals: [
       {
         id: G1, name: 'Meta', description: null, color: 'lavanda', temporality: 'yearly', start_date: '2026-01-01', end_date: '2026-12-31',
-        start_time: null, end_time: null, completed_at: null, archived: false, created_at: '2026-01-01T09:00:00+00:00',
+        start_time: null, end_time: null, location: null, completed_at: null, archived: false, created_at: '2026-01-01T09:00:00+00:00',
       },
     ],
     habits: [
@@ -169,14 +169,14 @@ describe('goals', () => {
   it('POST /goals creates a task with explicit nulls and no children call', async () => {
     const { send, calls } = harness((call) => (call.method === 'POST' && call.table === 'goals' ? ok([{ id: G1 }]) : undefined))
     const res = await send('POST', '/api/goals', {
-      name: ' Llamar al dentista ', description: null, color: 'rosa', temporality: 'daily', start_date: null, end_date: null, start_time: '09:30', end_time: null, children: [],
+      name: ' Llamar al dentista ', description: null, color: 'rosa', temporality: 'daily', start_date: null, end_date: null, start_time: '09:30', end_time: null, location: ' https://maps.app.goo.gl/abc ', children: [],
     })
     expect(res.status).toBe(201)
     expect(await json(res)).toEqual({ id: G1 })
     expect(calls).toHaveLength(1)
     expect(calls[0]).toMatchObject({ method: 'POST', table: 'goals', token: 'token-1' })
     expect(calls[0]!.body).toEqual({
-      name: 'Llamar al dentista', description: null, color: 'rosa', temporality: 'daily', start_date: null, end_date: null, start_time: '09:30', end_time: null,
+      name: 'Llamar al dentista', description: null, color: 'rosa', temporality: 'daily', start_date: null, end_date: null, start_time: '09:30', end_time: null, location: 'https://maps.app.goo.gl/abc',
     })
     expect(calls[0]!.prefer).toContain('return=representation')
   })

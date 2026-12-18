@@ -16,6 +16,7 @@ const goal = (id: string, patch: Partial<GoalRow> = {}): GoalRow => ({
   end_date: '2026-12-31',
   start_time: null,
   end_time: null,
+  location: null,
   completed_at: null,
   archived: false,
   created_at: '2026-01-01T09:00:00+00:00',

@@ -10,6 +10,7 @@ export type GoalRow = {
   end_date: string | null
   start_time: string | null
   end_time: string | null
+  location: string | null
   completed_at: string | null
   archived: boolean
   created_at: string

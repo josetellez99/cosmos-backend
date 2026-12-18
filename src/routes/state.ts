@@ -7,7 +7,7 @@ import { ApiError } from '../core/errors.js'
 import { buildState } from '../domain/state.js'
 import type { Rows } from '../domain/types.js'
 
-const GOAL = 'id,name,description,color,temporality,start_date,end_date,start_time,end_time,completed_at,archived,created_at'
+const GOAL = 'id,name,description,color,temporality,start_date,end_date,start_time,end_time,location,completed_at,archived,created_at'
 const GOAL_CHILD = 'id,goal_id,child_type,child_goal_id,child_habit_id,child_system_id,child_project_id,weight,position'
 const HABIT = 'id,name,description,icon,schedule_type,weekdays,month_days,interval_days,freq_times,freq_period_days,start_date,end_date,archived'
 const SYSTEM = 'id,name,description,emoji,archived'
