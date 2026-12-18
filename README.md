@@ -34,9 +34,10 @@ Las metas aceptan `location` (texto ≤ 500, opcional; las tareas guardan ahí u
 | `POST /personal/areas` `{ section, name }` · `PUT /personal/areas/:id` `{ name }` · `DELETE …` | `{ id }` · `{ id }` · `{ ok }` (borrar un área deja sus elementos sin área) |
 | `POST /personal/items` `{ section, area_id, name, description, location, done }` · `PUT …/:id` (parcial) · `DELETE …/:id` | igual; `section` = `books\|places\|watch` |
 | `PUT /personal/items/:id/image` (cuerpo = la foto, `Content-Type: image/jpeg\|png\|webp`, ≤ 4 MB) · `DELETE …/image` | `{ id, image_path, image_url }` · `{ ok }` |
+| `GET /calendar?from=YYYY-MM-DD&to=YYYY-MM-DD` (≤ 62 días) | `{ from, to, days: [{ date, habits: [{ id, done }], tasks: [{ id, done }] }] }`: por día, los hábitos que tocan (misma regla que `due_today`) o que se registraron ese día, y las tareas (metas diarias) del día ordenadas por hora. Para la vista mensual de Inicio |
 | `GET /health` (también `/api/health`) | público; dice si falta configuración |
 
-`date` es el día para el que se marca: hoy o, hasta las 6:00 (zona `COSMOS_TIMEZONE`), también ayer; `completed_at` cae en ese día. Fuera de esa ventana responde 400.
+`date` es el día para el que se marca y `completed_at` cae en ese día. En `PATCH /items/:id` solo vale hoy o, hasta las 6:00 (zona `COSMOS_TIMEZONE`), también ayer; fuera de esa ventana responde 400. En `POST /goals/:id/complete` vale **cualquier día** (las tareas se pueden completar tarde). Los hábitos (`POST /habits/:id/log`) los limita la app a esa misma ventana.
 
 PostgREST no tiene transacciones entre tablas: al crear una meta, sistema, proyecto o nota con hijos, si los hijos
 fallan se borra lo recién creado; al reemplazar hijos (`PUT`) se restauran los anteriores. Los borrados dependen de

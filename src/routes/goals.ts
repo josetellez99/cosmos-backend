@@ -2,10 +2,10 @@ import type { Hono } from 'hono'
 import { z } from 'zod'
 
 import type { AppEnv } from '../core/context.js'
-import { completionStamp } from '../core/dates.js'
+import { stampOnDay } from '../core/dates.js'
 import { deleteById, patchById } from '../core/crud.js'
 import { createdId, replaceRows, run, type Row } from '../core/db.js'
-import { ApiError, failure, LATE_MARK } from '../core/errors.js'
+import { failure } from '../core/errors.js'
 import { clock, idParam, isoDate, pickColumns, readBody, uuid } from '../core/validate.js'
 
 const TEMPORALITIES = ['long_term', 'yearly', 'semiannual', 'quarterly', 'monthly', 'weekly', 'daily'] as const
@@ -23,7 +23,7 @@ const goalSchema = z.object({
   location: z.string().trim().max(500).nullish(),
   children: z.array(z.object({ child_type: z.enum(['goal', 'habit', 'system', 'project']), child_id: uuid, weight: z.number().min(0).max(100) })).optional(),
 })
-/** `date`: the day the completion is for (today, or yesterday until 06:00). */
+/** `date`: the day the completion is for; any day (unlike habits and project items, a task can be completed late). */
 const completeSchema = z.object({ completed: z.boolean(), today: isoDate.optional(), date: isoDate.optional() })
 
 type GoalBody = z.infer<typeof goalSchema>
@@ -70,8 +70,7 @@ export const goalRoutes = (app: Hono<AppEnv>) => {
   app.post('/goals/:id/complete', async (c) => {
     const id = idParam(c)
     const { completed, date } = await readBody(c, completeSchema)
-    const stamp = completionStamp(date, c.get('timeZone'), c.get('now')())
-    if (stamp === null) throw new ApiError(400, LATE_MARK)
+    const stamp = stampOnDay(date, c.get('timeZone'), c.get('now')())
     await patchById(c.get('db'), 'goals', id, { completed_at: completed ? stamp.toISOString() : null }, NOT_FOUND)
     return c.json({ ok: true })
   })

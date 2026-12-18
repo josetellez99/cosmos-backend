@@ -69,5 +69,9 @@ export const markableDays = (timeZone: string, now: Date): string[] => {
 export const completionStamp = (date: string | undefined, timeZone: string, now: Date): Date | null => {
   if (date === undefined) return now
   if (!markableDays(timeZone, now).includes(date)) return null
-  return new Date(now.getTime() - diffDays(date, todayIn(timeZone, now)) * DAY_MS)
+  return stampOnDay(date, timeZone, now)
 }
+
+/** Like {@link completionStamp} but for any day, past or future (tasks can be completed on whatever day they are for). */
+export const stampOnDay = (date: string | undefined, timeZone: string, now: Date): Date =>
+  date === undefined ? now : new Date(now.getTime() - diffDays(date, todayIn(timeZone, now)) * DAY_MS)

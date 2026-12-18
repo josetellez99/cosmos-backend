@@ -12,6 +12,7 @@ import { habitRoutes } from './routes/habits.js'
 import { noteRoutes } from './routes/notes.js'
 import { personalRoutes } from './routes/personal.js'
 import { projectRoutes } from './routes/projects.js'
+import { calendarRoutes } from './routes/calendar.js'
 import { stateRoutes } from './routes/state.js'
 import { systemRoutes } from './routes/systems.js'
 
@@ -68,6 +69,7 @@ export const createApp = ({ runtime, missing }: AppDeps): Hono<AppEnv> => {
     await next()
   })
   stateRoutes(api)
+  calendarRoutes(api)
   goalRoutes(api)
   habitRoutes(api)
   systemRoutes(api)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { completionStamp, markableDays } from '../src/core/dates.js'
+import { completionStamp, markableDays, stampOnDay } from '../src/core/dates.js'
 import { G1, harness, ok } from './helpers.js'
 
 const MADRID = 'Europe/Madrid'
@@ -34,15 +34,20 @@ describe('grace window to mark the previous day', () => {
     expect(calls[0]!.body).toEqual({ completed_at: '2026-12-12T23:48:00.000Z' })
   })
 
-  it('POST /goals/:id/complete with `date` = yesterday after 06:00 answers 400 and writes nothing', async () => {
-    const { send, calls } = harness(undefined, SIX_AM)
-    const res = await send('POST', `/api/goals/${G1}/complete`, { completed: true, date: '2026-12-13' })
-    expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ error: 'El día anterior solo se puede marcar hasta las 6:00.' })
-    expect(calls).toHaveLength(0)
+  it('POST /goals/:id/complete accepts any day (tasks can be completed late) and stamps that day', async () => {
+    const { send, calls } = harness((call) => (call.method === 'PATCH' ? ok([{ id: G1 }]) : undefined), SIX_AM)
+    expect((await send('POST', `/api/goals/${G1}/complete`, { completed: true, date: '2026-12-09' })).status).toBe(200)
+    expect(calls[0]!.body).toEqual({ completed_at: '2026-12-09T05:00:00.000Z' })
+    expect((await send('POST', `/api/goals/${G1}/complete`, { completed: true, date: '2026-12-20' })).status).toBe(200)
+    expect(calls[1]!.body).toEqual({ completed_at: '2026-12-20T05:00:00.000Z' })
   })
 
-  it('PATCH /items/:id with `date` follows the same rule', async () => {
+  it('stampOnDay: any day, same time of day', () => {
+    expect(stampOnDay(undefined, MADRID, new Date(SIX_AM)).toISOString()).toBe(SIX_AM)
+    expect(stampOnDay('2026-12-01', MADRID, new Date(SIX_AM)).toISOString()).toBe('2026-12-01T05:00:00.000Z')
+  })
+
+  it('PATCH /items/:id keeps the 06:00 rule (only tasks can be completed late)', async () => {
     const inside = harness((call) => (call.method === 'PATCH' ? ok([{ id: ITEM }]) : undefined), AFTER_MIDNIGHT)
     expect((await inside.send('PATCH', `/api/items/${ITEM}`, { status: 'done', date: '2026-12-13' })).status).toBe(200)
     expect(inside.calls[0]!.body).toEqual({ status: 'done', completed_at: '2026-12-12T23:48:00.000Z' })
