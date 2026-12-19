@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cosmos-jobs",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // Un solo cron: el registro (src/registry.ts) decide qué trabajos tocan en cada minuto.
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": {
+    "SUPABASE_URL": "https://iifzcdmavnmzjmkdvqjg.supabase.co",
+    // Clave pública VAPID (base64url, 65 bytes). Es la misma que VITE_VAPID_PUBLIC_KEY de cosmos-web.
+    "VAPID_PUBLIC_KEY": "",
+    // Contacto para los servicios push, p. ej. "mailto:tu@correo".
+    "VAPID_SUBJECT": ""
+  }
+  // Secretos (wrangler secret put): SUPABASE_SECRET_KEY (clave secreta / service_role de Supabase) y VAPID_PRIVATE_KEY.
+}
