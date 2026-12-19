@@ -49,6 +49,29 @@ describe('project task time and reminders', () => {
     expect(rows[1]).toMatchObject({ due_time: null, remind_minutes: null })
   })
 
+  it('an item sent without due_time/remind_minutes (older apps) keeps the stored ones; null clears them', async () => {
+    const { send, calls } = harness((call) => {
+      if (call.method === 'PATCH') return ok([{ id: P1 }])
+      if (call.method === 'GET' && call.table === 'project_items') {
+        return ok([
+          { id: I1, status: 'pending', completed_at: null, due_time: '09:00:00', remind_minutes: 30 },
+          { id: I2, status: 'pending', completed_at: null, due_time: '10:00:00', remind_minutes: 5 },
+        ])
+      }
+      return undefined
+    })
+    const legacy = { name: 'P', code: 'AB-1', items: [
+      { id: I1, parent_id: null, kind: 'task', name: 'Llamar', weight: 50, status: 'pending', due_date: '2026-12-21' },
+      { id: I2, parent_id: null, kind: 'task', name: 'Sin hora', weight: 50, status: 'pending', due_date: '2026-12-21', due_time: null, remind_minutes: null },
+    ] }
+    expect((await send('PUT', `/api/projects/${P1}`, legacy)).status).toBe(200)
+    const get = calls.find((call) => call.method === 'GET' && call.table === 'project_items')!
+    expect(query(get).select).toContain('due_time')
+    const rows = calls.find((call) => call.method === 'POST' && call.table === 'project_items')!.body as Record<string, unknown>[]
+    expect(rows[0]).toMatchObject({ due_time: '09:00:00', remind_minutes: 30 })
+    expect(rows[1]).toMatchObject({ due_time: null, remind_minutes: null })
+  })
+
   it.each([{ due_time: '25:00' }, { due_time: '8:00' }, { remind_minutes: 99999 }])('rejects item %j', async (patch) => {
     const { send, calls } = harness()
     const res = await send('POST', '/api/projects', { ...body, items: [{ ...body.items[0], ...patch }] })

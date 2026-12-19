@@ -40,7 +40,10 @@ const projectSchema = z.object({
 })
 
 type Item = z.infer<typeof itemSchema>
-type Existing = { status?: unknown; completed_at?: unknown }
+type Existing = { status?: unknown; completed_at?: unknown; due_time?: unknown; remind_minutes?: unknown }
+
+/** A key the app did not send (older versions) keeps the stored value; `null` clears it. */
+const keep = (sent: unknown, stored: unknown): unknown => (sent !== undefined ? sent : (stored ?? null))
 
 const NOT_FOUND = 'No existe ese proyecto.'
 
@@ -61,14 +64,14 @@ const itemRows = (projectId: string, items: Item[], existing: Map<string, Existi
       position,
       status: item.status,
       due_date: item.due_date ?? null,
-      due_time: item.due_time ?? null,
-      remind_minutes: item.remind_minutes ?? null,
+      due_time: keep(item.due_time, previous?.due_time),
+      remind_minutes: keep(item.remind_minutes, previous?.remind_minutes),
       completed_at: completedAt,
     }
   })
 
 const syncItems = async (db: Db, projectId: string, items: Item[], now: string): Promise<void> => {
-  const current = await selectAll(db, 'project_items', [['select', 'id,status,completed_at'], ['project_id', `eq.${projectId}`], ['order', 'id.asc']])
+  const current = await selectAll(db, 'project_items', [['select', 'id,status,completed_at,due_time,remind_minutes'], ['project_id', `eq.${projectId}`], ['order', 'id.asc']])
   const existing = new Map(current.map((row) => [String(row.id), row as Existing]))
   if (items.length > 0) {
     // One statement: parents and children may arrive in any order because the foreign key is checked at its end.
