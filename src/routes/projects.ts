@@ -6,7 +6,7 @@ import { completionStamp } from '../core/dates.js'
 import { deleteById, patchById } from '../core/crud.js'
 import { createdId, run, selectAll, type Db, type Row } from '../core/db.js'
 import { ApiError, failure, LATE_MARK } from '../core/errors.js'
-import { idParam, isoDate, pickColumns, readBody, uuid } from '../core/validate.js'
+import { clock, idParam, isoDate, pickColumns, readBody, remindMinutes, uuid } from '../core/validate.js'
 
 const STATUSES = ['pending', 'in_progress', 'done'] as const
 
@@ -18,6 +18,8 @@ const itemSchema = z.object({
   weight: z.number().min(0).max(100),
   status: z.enum(STATUSES).default('pending'),
   due_date: isoDate.nullish(),
+  due_time: clock.nullish(),
+  remind_minutes: remindMinutes.nullish(),
 })
 
 const projectSchema = z.object({
@@ -59,6 +61,8 @@ const itemRows = (projectId: string, items: Item[], existing: Map<string, Existi
       position,
       status: item.status,
       due_date: item.due_date ?? null,
+      due_time: item.due_time ?? null,
+      remind_minutes: item.remind_minutes ?? null,
       completed_at: completedAt,
     }
   })

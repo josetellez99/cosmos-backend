@@ -9,6 +9,8 @@ export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0
 export const uuid = z.string().regex(UUID_PATTERN, 'identificador no válido').transform((value) => value.toLowerCase())
 export const isoDate = z.string().refine(isIsoDate, 'fecha no válida')
 export const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/, 'hora no válida')
+/** Minutes before the task time for its reminder (0 = at the time, up to 7 days); null = no reminder. */
+export const remindMinutes = z.number().int().min(0).max(10080)
 
 const LABELS: Record<string, string> = {
   name: 'nombre',
@@ -47,6 +49,13 @@ const LABELS: Record<string, string> = {
   section: 'sección',
   area_id: 'área',
   location: 'ubicación',
+  remind_minutes: 'aviso',
+  due_time: 'hora',
+  endpoint: 'dirección de avisos',
+  keys: 'claves de avisos',
+  p256dh: 'claves de avisos',
+  auth: 'claves de avisos',
+  user_agent: 'navegador',
   position: 'posición',
 }
 

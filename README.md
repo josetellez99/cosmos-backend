@@ -23,6 +23,7 @@ del proyecto (esquema `cosmos`). Es el backend que usa la app de Android (`cosmo
 | `POST /goals/:id/complete` `{ completed, today, date? }` | `{ ok }` |
 
 Las metas aceptan `location` (texto ≤ 500, opcional; las tareas guardan ahí un enlace de Google Maps). Un `PUT` sin `location` la conserva.
+Avisos: las metas aceptan `remind_minutes` (0–10080 minutos antes de la hora de inicio; `null` = sin aviso) y los elementos de proyecto `due_time` (`HH:MM`) y `remind_minutes`. `GET /state` devuelve además `remind_at` (lo calcula la base de datos, zona `Europe/Madrid`) y `today_tasks[].due_time`. Ver [Avisos](#avisos-de-tareas).
 | `POST /habits` · `PUT /habits/:id` · `DELETE /habits/:id` | igual |
 | `POST /habits/:id/log` `{ date, done }` | `{ ok }` (idempotente) |
 | `POST /systems` · `PUT /systems/:id` · `DELETE /systems/:id` | igual |
@@ -35,6 +36,7 @@ Las metas aceptan `location` (texto ≤ 500, opcional; las tareas guardan ahí u
 | `POST /personal/items` `{ section, area_id, name, description, location, done }` · `PUT …/:id` (parcial) · `DELETE …/:id` | igual; `section` = `books\|places\|watch` |
 | `PUT /personal/items/:id/image` (cuerpo = la foto, `Content-Type: image/jpeg\|png\|webp`, ≤ 4 MB) · `DELETE …/image` | `{ id, image_path, image_url }` · `{ ok }` |
 | `GET /calendar?from=YYYY-MM-DD&to=YYYY-MM-DD` (≤ 62 días) | `{ from, to, days: [{ date, habits: [{ id, done }], tasks: [{ id, done }] }] }`: por día, los hábitos que tocan (misma regla que `due_today`) o que se registraron ese día, y las tareas (metas diarias) del día ordenadas por hora. Para la vista mensual de Inicio |
+| `POST /push/subscriptions` `{ endpoint, keys: { p256dh, auth }, user_agent? }` · `DELETE /push/subscriptions` `{ endpoint }` | `{ ok }` (201 al registrar; upsert por `endpoint`): navegadores que reciben avisos (Web Push) |
 | `GET /health` (también `/api/health`) | público; dice si falta configuración |
 
 `date` es el día para el que se marca y `completed_at` cae en ese día. En `PATCH /items/:id` solo vale hoy o, hasta las 6:00 (zona `COSMOS_TIMEZONE`), también ayer; fuera de esa ventana responde 400. En `POST /goals/:id/complete` vale **cualquier día** (las tareas se pueden completar tarde). Los hábitos (`POST /habits/:id/log`) los limita la app a esa misma ventana.
@@ -64,6 +66,14 @@ app, los datos de ejemplo de sus tests y las reglas de la base de datos. Todo es
 - **Tareas del día** (`today_daily_goal_ids`): metas `daily` fechadas ese día. **Backlog**: `daily` sin fecha, pendientes o completadas ese día.
   **`today_tasks`**: tareas de proyecto sin hacer con `due_date ≤ día` (`overdue` si es anterior).
 - `recent_logs`: registros de las últimas 26 semanas.
+
+## Avisos de tareas
+
+Migración `db/2026-12-19_reminders.sql`: columnas `remind_minutes`/`remind_at`/`reminded_at` en `goals` y `project_items`
+(+ `due_time` en `project_items`), tabla `push_subscriptions` y las funciones `claim_due_reminders()` y
+`forget_push_subscription()`, solo para `service_role`. **Aplícala antes de desplegar este backend**: `GET /state` ya
+pide esas columnas. Los avisos web los envía el Worker de trabajos programados de [`jobs/`](jobs/README.md); Android los
+programa en el móvil.
 
 ## Configuración
 

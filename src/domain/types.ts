@@ -11,6 +11,8 @@ export type GoalRow = {
   start_time: string | null
   end_time: string | null
   location: string | null
+  remind_minutes: number | null
+  remind_at: string | null
   completed_at: string | null
   archived: boolean
   created_at: string
@@ -77,6 +79,9 @@ export type ProjectItemRow = {
   position: number
   status: 'pending' | 'in_progress' | 'done'
   due_date: string | null
+  due_time: string | null
+  remind_minutes: number | null
+  remind_at: string | null
   completed_at: string | null
 }
 

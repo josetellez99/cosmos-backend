@@ -17,6 +17,8 @@ const goal = (id: string, patch: Partial<GoalRow> = {}): GoalRow => ({
   start_time: null,
   end_time: null,
   location: null,
+  remind_minutes: null,
+  remind_at: null,
   completed_at: null,
   archived: false,
   created_at: '2026-01-01T09:00:00+00:00',
@@ -62,6 +64,9 @@ const item = (id: string, project_id: string, patch: Partial<ProjectItemRow> = {
   position: 0,
   status: 'pending',
   due_date: null,
+  due_time: null,
+  remind_minutes: null,
+  remind_at: null,
   completed_at: null,
   ...patch,
 })
@@ -312,8 +317,8 @@ describe('buildState: projects', () => {
       projectItems: [...items, item('late', 'arch', { due_date: '2026-12-01' }), item('stage-due', 'p', { kind: 'stage', due_date: '2026-12-01', position: 9 })],
     })
     expect(s.today_tasks).toEqual([
-      { project_id: 'p', item_id: 'auth', overdue: false },
-      { project_id: 'p', item_id: 'ads', overdue: true },
+      { project_id: 'p', item_id: 'auth', overdue: false, due_time: null },
+      { project_id: 'p', item_id: 'ads', overdue: true, due_time: null },
     ])
   })
 
@@ -334,5 +339,18 @@ describe('buildState: notes', () => {
     expect(byId(s.notes, 'new').links.map((l) => l.id)).toEqual(['l2', 'l3'])
     expect(byId(s.notes, 'new').child_links).toEqual([{ id: 'l1', note_id: 'inner', goal_id: null, project_id: null, parent_note_id: 'new' }])
     expect(byId(s.notes, 'old').links).toEqual([])
+  })
+})
+
+describe('reminders in /state', () => {
+  it('exposes remind_minutes and remind_at on goals, due_time/remind_minutes/remind_at on items and due_time on today_tasks', () => {
+    const s = state({
+      goals: [task('t', { start_time: '18:30:00', remind_minutes: 15, remind_at: '2026-12-07T17:15:00+00:00' })],
+      projects: [project('p')],
+      projectItems: [item('i', 'p', { due_date: TODAY, due_time: '08:00:00', remind_minutes: 60, remind_at: '2026-12-07T06:00:00+00:00' })],
+    })
+    expect(byId(s.goals, 't')).toMatchObject({ remind_minutes: 15, remind_at: '2026-12-07T17:15:00+00:00' })
+    expect(byId(s.projects, 'p').items[0]).toMatchObject({ due_time: '08:00:00', remind_minutes: 60, remind_at: '2026-12-07T06:00:00+00:00' })
+    expect(s.today_tasks).toEqual([{ project_id: 'p', item_id: 'i', overdue: false, due_time: '08:00:00' }])
   })
 })

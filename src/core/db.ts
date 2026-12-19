@@ -20,6 +20,7 @@ export type Table =
   | 'note_links'
   | 'personal_areas'
   | 'personal_items'
+  | 'push_subscriptions'
 
 export type DbRequest = {
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE'

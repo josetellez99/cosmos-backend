@@ -6,7 +6,7 @@ import { stampOnDay } from '../core/dates.js'
 import { deleteById, patchById } from '../core/crud.js'
 import { createdId, replaceRows, run, type Row } from '../core/db.js'
 import { failure } from '../core/errors.js'
-import { clock, idParam, isoDate, pickColumns, readBody, uuid } from '../core/validate.js'
+import { clock, idParam, isoDate, pickColumns, readBody, remindMinutes, uuid } from '../core/validate.js'
 
 const TEMPORALITIES = ['long_term', 'yearly', 'semiannual', 'quarterly', 'monthly', 'weekly', 'daily'] as const
 const CHILD_COLUMN = { goal: 'child_goal_id', habit: 'child_habit_id', system: 'child_system_id', project: 'child_project_id' } as const
@@ -21,6 +21,7 @@ const goalSchema = z.object({
   start_time: clock.nullish(),
   end_time: clock.nullish(),
   location: z.string().trim().max(500).nullish(),
+  remind_minutes: remindMinutes.nullish(),
   children: z.array(z.object({ child_type: z.enum(['goal', 'habit', 'system', 'project']), child_id: uuid, weight: z.number().min(0).max(100) })).optional(),
 })
 /** `date`: the day the completion is for; any day (unlike habits and project items, a task can be completed late). */
@@ -28,7 +29,7 @@ const completeSchema = z.object({ completed: z.boolean(), today: isoDate.optiona
 
 type GoalBody = z.infer<typeof goalSchema>
 
-const COLUMNS = ['name', 'description', 'color', 'temporality', 'start_date', 'end_date', 'start_time', 'end_time', 'location'] as const
+const COLUMNS = ['name', 'description', 'color', 'temporality', 'start_date', 'end_date', 'start_time', 'end_time', 'location', 'remind_minutes'] as const
 /** `color` cannot be null: sending null keeps the default ("lavanda"). */
 const goalRow = (body: Partial<GoalBody>): Row => pickColumns(body, COLUMNS, ['color'])
 

@@ -172,6 +172,8 @@ export const buildState = (rows: Rows, ref: string, timeZone: string) => {
     start_time: goal.start_time,
     end_time: goal.end_time,
     location: goal.location,
+    remind_minutes: goal.remind_minutes,
+    remind_at: goal.remind_at,
     completed_at: goal.completed_at,
     archived: goal.archived,
     created_at: goal.created_at,
@@ -240,14 +242,14 @@ export const buildState = (rows: Rows, ref: string, timeZone: string) => {
     goal_ids: goalIdsOf('system', system.id),
   }))
 
-  const todayTasks: { project_id: string; item_id: string; overdue: boolean }[] = []
+  const todayTasks: { project_id: string; item_id: string; overdue: boolean; due_time: string | null }[] = []
   const projects = rows.projects.map((project) => {
     const items = orderedItemsByProject.get(project.id) ?? []
     const tasks = items.filter((entry) => entry.kind === 'task')
     if (!project.archived) {
       for (const entry of tasks) {
         if (entry.status !== 'done' && entry.due_date !== null && entry.due_date <= ref) {
-          todayTasks.push({ project_id: project.id, item_id: entry.id, overdue: entry.due_date < ref })
+          todayTasks.push({ project_id: project.id, item_id: entry.id, overdue: entry.due_date < ref, due_time: entry.due_time })
         }
       }
     }
@@ -272,6 +274,9 @@ export const buildState = (rows: Rows, ref: string, timeZone: string) => {
         position: entry.position,
         status: entry.status,
         due_date: entry.due_date,
+        due_time: entry.due_time,
+        remind_minutes: entry.remind_minutes,
+        remind_at: entry.remind_at,
         completed_at: entry.completed_at,
         progress: itemProgress.get(entry.id) ?? 0,
       })),

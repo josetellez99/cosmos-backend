@@ -164,9 +164,9 @@ describe('projects', () => {
     expect(calls[0]!.body).toEqual({ name: 'Lanzar la app', code: 'LA-01', description: null, start_date: '2026-11-01', end_date: null })
     expect(calls[1]).toMatchObject({ method: 'POST', table: 'project_items' })
     expect(calls[1]!.body).toEqual([
-      { id: I1, project_id: P1, parent_id: null, kind: 'stage', name: 'Diseño', weight: 50, position: 0, status: 'pending', due_date: null, completed_at: null },
-      { id: I2, project_id: P1, parent_id: I1, kind: 'task', name: 'Wireframes', weight: 100, position: 1, status: 'done', due_date: '2026-12-10', completed_at: NOW },
-      { id: I3, project_id: P1, parent_id: null, kind: 'task', name: 'Publicar', weight: 50, position: 2, status: 'in_progress', due_date: null, completed_at: null },
+      { id: I1, project_id: P1, parent_id: null, kind: 'stage', name: 'Diseño', weight: 50, position: 0, status: 'pending', due_date: null, due_time: null, remind_minutes: null, completed_at: null },
+      { id: I2, project_id: P1, parent_id: I1, kind: 'task', name: 'Wireframes', weight: 100, position: 1, status: 'done', due_date: '2026-12-10', due_time: null, remind_minutes: null, completed_at: NOW },
+      { id: I3, project_id: P1, parent_id: null, kind: 'task', name: 'Publicar', weight: 50, position: 2, status: 'in_progress', due_date: null, due_time: null, remind_minutes: null, completed_at: null },
     ])
   })
 
