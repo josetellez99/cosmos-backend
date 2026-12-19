@@ -75,6 +75,12 @@ Migración `db/2026-12-19_reminders.sql`: columnas `remind_minutes`/`remind_at`/
 pide esas columnas. Los avisos web los envía el Worker de trabajos programados de [`jobs/`](jobs/README.md); Android los
 programa en el móvil.
 
+## Trabajos programados (`jobs/`)
+
+Los procesos automáticos (crons) viven en [`jobs/`](jobs/README.md): un Worker de Cloudflare aparte (`cosmos-jobs`), con un
+solo cron por minuto y un registro de trabajos. El primero es `send-reminders`, que envía los avisos de tareas por Web
+Push. Tiene su propio `package.json` y se despliega con `wrangler deploy` desde esa carpeta; Vercel lo ignora.
+
 ## Configuración
 
 | Variable | Qué es |
