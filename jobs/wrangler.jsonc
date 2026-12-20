@@ -11,9 +11,9 @@
   "vars": {
     "SUPABASE_URL": "https://iifzcdmavnmzjmkdvqjg.supabase.co",
     // Clave pública VAPID (base64url, 65 bytes). Es la misma que VITE_VAPID_PUBLIC_KEY de cosmos-web.
-    "VAPID_PUBLIC_KEY": "",
+    "VAPID_PUBLIC_KEY": "BBpgAPcQdlrqhVzK0HLNkLahYdQxx8-hBZiiGA9b3vnGWNqjh-QM_d5bHUrrdGFMIeoMrEv4SWgRK4gVw2VdGnc",
     // Contacto para los servicios push, p. ej. "mailto:tu@correo".
-    "VAPID_SUBJECT": ""
+    "VAPID_SUBJECT": "https://cosmos-web-sc9a.vercel.app"
   }
   // Secretos (wrangler secret put): SUPABASE_SECRET_KEY (clave secreta / service_role de Supabase) y VAPID_PRIVATE_KEY.
 }
